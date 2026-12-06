@@ -12,13 +12,40 @@ let user
 let canCollect = false
 let selected
 let selectionVersion = 0
+let authMode = 'login'
 
 function renderAccount() {
-  login.hidden = Boolean(user)
-  byId('signed-in').hidden = !user
-  byId('email').textContent = user?.email ?? ''
+  byId('welcome').hidden = Boolean(user)
+  byId('workspace').hidden = !user
   if (selected && Object.hasOwn(routes, selected)) collect.hidden = !canCollect
 }
+
+function showAuth(mode) {
+  authMode = mode
+  const register = mode === 'register'
+  const caption = register ? '注册' : '登录'
+  byId('entry').hidden = true
+  byId('account').hidden = false
+  byId('auth-title').textContent = caption
+  byId('auth-submit').textContent = caption
+  login.elements.password.autocomplete = register ? 'new-password' : 'current-password'
+  login.elements.email.focus()
+  notice('')
+}
+
+function showWelcome() {
+  byId('account').hidden = true
+  byId('entry').hidden = false
+  login.reset()
+}
+
+byId('show-register').addEventListener('click', () => showAuth('register'))
+byId('show-login').addEventListener('click', () => showAuth('login'))
+byId('back').addEventListener('click', () => {
+  showWelcome()
+  byId(authMode === 'register' ? 'show-register' : 'show-login').focus()
+  notice('')
+})
 
 function selectLine(line) {
   selected = line
@@ -84,17 +111,18 @@ login.addEventListener('submit', async event => {
   event.preventDefault()
   if (!client) return notice('网站尚未配置账号服务。')
   const fields = Object.fromEntries(new FormData(login))
-  const button = event.submitter
+  const button = byId('auth-submit')
   button.disabled = true
   try {
     const redirect = new URL(location.pathname, location.origin).href
-    const register = button.value === 'register'
+    const register = authMode === 'register'
     const { error } = register
       ? await client.auth.signUp({ ...fields, options: { emailRedirectTo: redirect } })
       : await client.auth.signInWithPassword(fields)
     if (error) return notice('账号操作失败：' + error.message)
     login.reset()
     await refreshAccount()
+    if (register && !user) showAuth('login')
     notice(register && !user ? '请打开验证邮件确认账号，再登录。'
       : canCollect ? '已登录，可以采集。' : '已登录，采集权限待开通。')
   } catch {
@@ -107,6 +135,12 @@ login.addEventListener('submit', async event => {
 byId('logout').addEventListener('click', async () => {
   const { error } = await client.auth.signOut()
   if (error) return notice('退出失败，请重试。')
+  selected = undefined
+  ++selectionVersion
+  collect.reset()
+  byId('detail').hidden = true
+  for (const tile of byId('lines').children) tile.setAttribute('aria-pressed', 'false')
+  showWelcome()
   await refreshAccount()
   notice('已退出。')
 })

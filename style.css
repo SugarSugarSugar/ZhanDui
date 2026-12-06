@@ -1,21 +1,46 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: #242329; color: #f8f4ed; font: 16px/1.5 system-ui,sans-serif; }
+body { margin: 0; background: #f3f3f1; color: #26282b; font: 16px/1.5 system-ui,sans-serif; }
 main { max-width: 620px; margin: auto; padding: 24px 16px 48px; }
 header { margin: 0 0 20px; }
 h1,h2,p { margin: 0 0 10px; }
-header p { color: #d2cdcc; }
+header p { color: #555b61; }
 .grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 7px; }
 button,input,select { font: inherit; }
 button { border: 0; border-radius: 10px; padding: 8px 14px; background: #302b34; color: white; min-height: 44px; cursor: pointer; }
 button:disabled { opacity: .65; cursor: default; }
 .tile { position: relative; aspect-ratio: 1; padding: 3px; font-size: clamp(11px,2.8vw,15px); font-weight: 750; line-height: 1.16; overflow-wrap: anywhere; }
-.tile[aria-pressed=true] { outline: 2px solid white; outline-offset: 2px; }
+.tile[aria-pressed=true] { outline: 2px solid #25282b; outline-offset: 2px; }
 .tile.open::after { content: ''; position: absolute; right: 5px; top: 5px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.card { padding: 16px; margin-top: 16px; border-radius: 16px; background: #f8f4ed; color: #242329; }
+.card { padding: 16px; margin-top: 16px; border: 1px solid #dcdedc; border-radius: 16px; background: #fff; color: #242329; }
 label { display: grid; gap: 4px; margin-bottom: 12px; }
 input,select { width: 100%; min-height: 44px; border: 1px solid #9d959d; border-radius: 8px; padding: 7px; background: #fff; }
 .pair,.actions { display: flex; gap: 10px; }
 .pair > label { width: 50%; }
 .hint { font-size: 14px; }
-#status { position: sticky; bottom: 0; margin: 12px 0 0; background: #242329; padding: 8px 0; }
+#status { position: sticky; bottom: 0; margin: 12px 0 0; background: #f3f3f1; padding: 8px 0; }
+.welcome { padding-top: clamp(20px, 7vh, 72px); }
+.welcome header { text-align: center; }
+.welcome h1 { margin-bottom: 20px; font-size: clamp(38px, 9vw, 64px); letter-spacing: -.06em; }
+.scene { position: relative; height: clamp(200px, 48vw, 300px); overflow: hidden; border: 1px solid #d9dbdb; border-radius: 26px; background: linear-gradient(#eff0f0 58%, #e4e5e5 58%, #f6f6f5); }
+.rail { position: absolute; top: 64%; width: 46%; height: 24px; border-block: 2px solid #92969a; background: repeating-linear-gradient(90deg, #d3d5d6 0 15px, #c0c3c5 15px 19px); }
+.left { left: 0; --out: -105%; --angle: -7deg; }
+.right { right: 0; --out: 105%; --angle: 7deg; }
+.rail { transform: skewY(var(--angle)); }
+.train { position: absolute; top: 40%; width: 42%; height: 27%; transform: skewY(var(--angle)); border: 2px solid #85898c; border-bottom: 10px solid #777d81; background: linear-gradient(#fff,#c7cacc); box-shadow: 0 5px 8px #5554; animation: depart 2.2s ease-in both; }
+.train.left { border-radius: 24px 12px 10px 8px; }
+.train.right { border-radius: 12px 24px 8px 10px; }
+.train i { position: absolute; inset: 20% 10% 36%; border-radius: 6px; background: repeating-linear-gradient(90deg,#6f757a 0 24px,#d9dcdd 24px 29px); }
+@keyframes depart { 0%, 28% { transform: translateX(0) skewY(var(--angle)); } 100% { transform: translateX(var(--out)) skewY(var(--angle)); } }
+.rider { position: absolute; top: 50%; left: 50%; width: 60px; height: 96px; transform: translate(-50%,-35%); }
+.rider-head,.rider-body,.rider-feet { position: absolute; border: 2px solid #737679; background: #fff; }
+.rider-head { z-index: 2; width: 60px; height: 48px; border-radius: 52% 50% 46% 49%; }
+.rider-head::before { content: ''; position: absolute; top: 21px; left: 19px; width: 4px; height: 6px; border-radius: 50%; background: #55595d; box-shadow: 14px 0 #55595d; }
+.rider-body { z-index: 1; top: 39px; left: 9px; width: 42px; height: 35px; border-radius: 16px; }
+.rider-feet { top: 64px; left: 15px; width: 14px; height: 24px; border-radius: 7px; box-shadow: 16px 0 0 -2px white, 16px 0 #737679; }
+.entry { margin: 22px auto 0; max-width: 340px; }
+.entry button { flex: 1; }
+.secondary { background: #fff; color: #26282b; border: 1px solid #b6b9bc; }
+.workspace-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.workspace-head p { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .train { animation: none; } }

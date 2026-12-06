@@ -3,22 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>北京地铁 · 车门采集</title>
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.js"></script>
+<title>站对了吗？</title>
+<link rel="stylesheet" href="./style.css?v=2">
+<script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
 <main>
-<header><h1>北京地铁</h1><p>记录屏蔽门与车内座位</p></header>
-<section id="lines" class="grid" aria-label="选择线路"></section>
-<section class="card" id="account">
-<h2>采集账号</h2>
+<section id="welcome" class="welcome">
+<header><h1>站对了吗？</h1></header>
+<div class="scene" aria-hidden="true">
+  <div class="rail left"></div><div class="rail right"></div>
+  <div class="train left"><i></i></div><div class="train right"><i></i></div>
+  <div class="rider"><div class="rider-head"></div><div class="rider-body"></div><div class="rider-feet"></div></div>
+</div>
+<div id="entry" class="actions entry">
+  <button type="button" id="show-register" class="secondary">注册</button>
+  <button type="button" id="show-login">登录</button>
+</div>
+<section class="card" id="account" hidden>
+<h2 id="auth-title">登录</h2>
 <form id="login">
 <label>邮箱<input name="email" type="email" autocomplete="email" required></label>
 <label>密码<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
-<div class="actions"><button type="submit" value="login">登录</button><button type="submit" value="register">注册</button></div>
+<div class="actions"><button type="submit" id="auth-submit">登录</button><button type="button" class="secondary" id="back">返回</button></div>
 </form>
-<div id="signed-in" hidden><span id="email"></span> <button id="logout" type="button">退出</button></div>
+</section>
+</section>
+<section id="workspace" hidden>
+<header class="workspace-head"><div><p>站对了吗？</p><h1>选择线路</h1></div><button id="logout" class="secondary" type="button">退出</button></header>
+<section id="lines" class="grid" aria-label="选择线路"></section>
 </section>
 <section class="card" id="detail" hidden>
 <h2 id="line-title"></h2>
@@ -35,6 +48,7 @@
 <button type="submit">保存这扇门</button>
 </form>
 <div id="request" hidden><p id="count"></p><button id="join" type="button">请求开放</button></div>
+</section>
 </section>
 <p id="status" role="status" aria-live="polite"></p>
 </main>
