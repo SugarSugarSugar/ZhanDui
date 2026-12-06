@@ -1,7 +1,8 @@
-import { routes } from './routes.js'
+import { routes } from './routes.js?v=3'
 import { lines } from './lines.js'
 import { supabaseUrl, supabaseKey } from './config.js'
 
+const pilotLines = new Set(['4号线', '9号线', '12号线'])
 const byId = id => document.getElementById(id)
 const login = byId('login')
 const collect = byId('collect')
@@ -55,14 +56,14 @@ function selectLine(line) {
   }
   byId('line-title').textContent = line
   byId('detail').hidden = false
-  const route = Object.hasOwn(routes, line) ? routes[line] : null
+  const route = (canCollect || pilotLines.has(line)) ? routes[line] : null
   collect.hidden = !route || !canCollect
   byId('request').hidden = Boolean(route)
   notice('')
   if (route) {
     collect.reset()
-    collect.elements.station.replaceChildren(...route.stations.map(name => new Option(name, name)))
-    collect.elements.terminal.replaceChildren(new Option('往' + route.terminal, route.terminal))
+    collect.elements.station.replaceChildren(...Object.keys(route).map(name => new Option(name, name)))
+    setDirections()
     if (!canCollect) notice(user ? '此账号尚未获得采集权限。' : '请先注册或登录。')
   } else {
     byId('count').textContent = '开放请求'
@@ -70,6 +71,14 @@ function selectLine(line) {
     if (client) void updateRequestCount(line, version)
   }
 }
+
+function setDirections() {
+  const directions = routes[selected][collect.elements.station.value]
+  collect.elements.terminal.replaceChildren(...directions.map(direction =>
+    new Option(direction.endsWith('环') ? direction : '往' + direction, direction)))
+}
+
+collect.elements.station.addEventListener('change', setDirections)
 
 async function updateRequestCount(line, version) {
   const { data, error } = await client.rpc('opening_summary', { target: line })
@@ -86,7 +95,7 @@ async function updateRequestCount(line, version) {
 for (const line of lines) {
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = 'tile' + (Object.hasOwn(routes, line.name) ? ' open' : '')
+  button.className = 'tile' + (pilotLines.has(line.name) ? ' open' : '')
   button.style.backgroundColor = line.color
   button.style.color = line.ink
   button.textContent = line.name
@@ -104,7 +113,7 @@ async function refreshAccount() {
     canCollect = result.data === true
   }
   renderAccount()
-  if (selected && !Object.hasOwn(routes, selected)) await updateRequestCount(selected, selectionVersion)
+  if (selected) selectLine(selected)
 }
 
 login.addEventListener('submit', async event => {
@@ -213,4 +222,3 @@ if (supabaseUrl && supabaseKey) {
 } else {
   notice('预览模式。配置账号服务后即可注册和提交。')
 }
-
