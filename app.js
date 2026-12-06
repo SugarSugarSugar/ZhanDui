@@ -119,6 +119,12 @@ login.addEventListener('submit', async event => {
     const { error } = register
       ? await client.auth.signUp({ ...fields, options: { emailRedirectTo: redirect } })
       : await client.auth.signInWithPassword(fields)
+    if (error?.code === 'over_email_send_rate_limit' || error?.message === 'email rate limit exceeded') {
+      return notice('验证邮件发送已达上限。请先检查收件箱和垃圾邮件，使用最新验证邮件；没有收到时请稍后再试。')
+    }
+    if (error?.code === 'email_not_confirmed') {
+      return notice('邮箱尚未验证。请打开收到的验证邮件，确认后再登录。')
+    }
     if (error) return notice('账号操作失败：' + error.message)
     login.reset()
     await refreshAccount()
@@ -207,3 +213,4 @@ if (supabaseUrl && supabaseKey) {
 } else {
   notice('预览模式。配置账号服务后即可注册和提交。')
 }
+
