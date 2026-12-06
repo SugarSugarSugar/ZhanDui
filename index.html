@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北京地铁 · 车门采集</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+<header><h1>北京地铁</h1><p>记录屏蔽门与车内座位</p></header>
+<section id="lines" class="grid" aria-label="选择线路"></section>
+<section class="card" id="account">
+<h2>采集账号</h2>
+<form id="login">
+<label>邮箱<input name="email" type="email" autocomplete="email" required></label>
+<label>密码<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+<div class="actions"><button type="submit" value="login">登录</button><button type="submit" value="register">注册</button></div>
+</form>
+<div id="signed-in" hidden><span id="email"></span> <button id="logout" type="button">退出</button></div>
+</section>
+<section class="card" id="detail" hidden>
+<h2 id="line-title"></h2>
+<form id="collect" hidden>
+<label>车站<select name="station" required></select></label>
+<label>列车方向<select name="terminal" required></select></label>
+<label>站台屏蔽门编号<input name="door" maxlength="24" placeholder="照抄现场编号，例如 3-2" required></label>
+<p class="hint">背对刚进来的车门、面朝车厢。记录左右手边紧邻车门的座位段，填 0 表示无座，留空表示未观察。双排可填 3+3。</p>
+<div class="pair">
+<label>左手边<input name="left" maxlength="5" placeholder="例如 6"></label>
+<label>右手边<input name="right" maxlength="5" placeholder="例如 0"></label>
+</div>
+<label>车组号（选填）<input name="train" maxlength="24"></label>
+<button type="submit">保存这扇门</button>
+</form>
+<div id="request" hidden><p id="count"></p><button id="join" type="button">请求开放</button></div>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>
